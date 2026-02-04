@@ -5,11 +5,11 @@ import os
 app = Flask(__name__)
 app.secret_key = "secret-key"
 
-os.makedirs("logs", exist_ok=True)
+# os.makedirs("logs", exist_ok=True) # Vercel filesystem is read-only
 
-def log(file, text):
-    with open(file, "a") as f:
-        f.write(text + "\n")
+def log(text):
+    # On Vercel, print() outputs to the runtime logs
+    print(text)
 
 @app.route("/", methods=["GET", "POST"])
 def login():
@@ -17,8 +17,7 @@ def login():
         name = request.form["name"]
         session["user"] = name
 
-        log("logs/users.log",
-            f"{datetime.now()} | LOGIN | {name}")
+        log(f"{datetime.now()} | LOGIN | {name}")
 
         return redirect("/game")
 
@@ -33,8 +32,7 @@ def game():
 @app.route("/score", methods=["POST"])
 def score():
     if "user" in session:
-        log("logs/scores.log",
-            f"{datetime.now()} | {session['user']} | SCORE {request.form['score']}")
+        log(f"{datetime.now()} | {session['user']} | SCORE {request.form['score']}")
     return "OK"
 
 @app.route("/logout")
